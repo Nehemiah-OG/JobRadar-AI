@@ -19,8 +19,8 @@ def _score_color(score: int) -> int:
 def build_job_embed(job_item: dict, sheet_url: str = "") -> dict:
     """Build a clean Discord embed dictionary for a qualifying job match."""
     score = int(job_item.get("overall_score", 0))
-    tags = job_item.get("tags") or []
-    tags_line = " ".join(tags) if tags else "Standard listing"
+    tags = [str(t).strip() for t in (job_item.get("tags") or []) if str(t).strip()]
+    tags_line = " ".join(f"`{t}`" for t in tags) if tags else "Standard listing"
     company = str(job_item.get("company") or "Company").strip()
     role = str(job_item.get("role") or "Role").strip()
     work_mode = str(job_item.get("work_mode") or "Unspecified").strip()
@@ -32,7 +32,7 @@ def build_job_embed(job_item: dict, sheet_url: str = "") -> dict:
         {"name": "Score", "value": f"**{score}/10**", "inline": True},
         {"name": "Work Mode", "value": work_mode, "inline": True},
         {"name": "Apply Via", "value": apply_type, "inline": True},
-        {"name": "Highlights", "value": tags_line, "inline": False},
+        {"name": "Schedule & Benefits", "value": tags_line[:512], "inline": False},
     ]
     if why:
         fields.append({"name": "Why It Fits", "value": why, "inline": False})
@@ -87,8 +87,14 @@ def test_discord_webhook(sheet_url: str = "") -> int:
         "apply_target": "https://github.com/Nehemiah-OG/JobRadar-AI",
         "url": "https://github.com/Nehemiah-OG/JobRadar-AI",
         "source": "CLI / GitHub Actions",
-        "tags": ["[Flexible/Hybrid/Remote]", "[Training/Certifications]"],
-        "why_it_fits": "Synthetic test alert confirming your Discord webhook is reachable.",
+        "tags": [
+            "[Part-Time / Flexible]",
+            "[Adjustable Full-Time]",
+            "[Remote / Hybrid]",
+            "[Training / Certifications]",
+            "[Paid / Compensation Listed]",
+        ],
+        "why_it_fits": "Synthetic test alert confirming your Discord webhook is reachable with schedule & benefit tags.",
     }
     notify_new_jobs([sample], sheet_url=sheet_url, webhook_url=url)
     print("[OK] Discord test alert delivered successfully.")

@@ -38,6 +38,9 @@ class ProfileConfig(BaseModel):
 
 class PrioritiesConfig(BaseModel):
     flexible_schedule: bool = True
+    allow_flexible_full_time: bool = True
+    academic_schedule_friendly: bool = True
+    offer_schedule_coordination_note: bool = True
     training_and_certifications: bool = True
     remote_friendly: bool = True
     salary_transparency: bool = True

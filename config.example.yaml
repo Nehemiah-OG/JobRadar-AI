@@ -71,6 +71,9 @@ excluded_companies:
 # Scoring priorities used to build the dynamic Gemini evaluation rubric
 priorities:
   flexible_schedule: true
+  allow_flexible_full_time: true
+  academic_schedule_friendly: true
+  offer_schedule_coordination_note: true
   training_and_certifications: true
   remote_friendly: true
   salary_transparency: true
@@ -78,8 +81,10 @@ priorities:
   min_salary_usd: 0
   custom_guidance: >-
     Prefer structured graduate/internship programs, strong mentorship,
-    and transparent compensation. Penalize vague job descriptions or
-    roles demanding more experience than configured.
+    flexible or adjustable schedules compatible with university coursework,
+    and transparent compensation. Penalize strictly rigid full-time schedules
+    when academic_schedule_friendly is true, or roles demanding more experience
+    than configured.
 
 # Modular scraper plugins configuration
 sources:

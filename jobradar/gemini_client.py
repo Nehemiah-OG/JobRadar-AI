@@ -88,6 +88,8 @@ def build_scoring_prompt(
         f"- Experience Level: {config.experience_level} (max required years: {config.max_required_years_experience})",
         f"- Target Location: {config.location} | Remote Only: {config.remote_only}",
         f"- Prefer flexible schedule: {prio.flexible_schedule}",
+        f"- Allow flexible / adjustable full-time: {prio.allow_flexible_full_time}",
+        f"- Academic schedule friendly required: {prio.academic_schedule_friendly}",
         f"- Prefer training/certifications: {prio.training_and_certifications}",
         f"- Prefer remote-friendly: {prio.remote_friendly}",
         f"- Prefer transparent compensation: {prio.salary_transparency}",
@@ -103,6 +105,29 @@ def build_scoring_prompt(
         if config.profile.mode == "team" and len(candidate_resumes) >= 2
         else "Solo mode: set `candidate_a_score` and `overall_score` for Candidate 1, and set `candidate_b_score` equal to `candidate_a_score`."
     )
+
+    if prio.academic_schedule_friendly:
+        if prio.allow_flexible_full_time:
+            schedule_rubric = (
+                "- 9-10 (TOP PRIORITY): Direct match to target industry, roles, and experience level that is **part-time, hourly, flexible remote/hybrid, or a student program**, paid, and mentions training/certifications.\n"
+                "- 7-9 (ADJUSTABLE FULL-TIME OR STRONG TRAINING): **ACCEPT full-time roles** IF they offer flexible/adjustable hours compatible with an academic schedule (where the candidate can share their term/class schedule and coordinate hours to meet 100% of role deliverables), flexible remote/hybrid work, or a student-friendly culture. Also score 7-8 if paid/training-rich with unspecified schedule (note to verify schedule flexibility in `notes`).\n"
+                "- 6: Valid entry/target match with no signs of rigid incompatibility, even if compensation or training is not detailed.\n"
+                "- 0-5 (PENALIZE / DISCARD): **Strictly rigid on-site full-time schedules** incompatible with ongoing academic coursework (e.g. mandatory 24/7 rotating shifts or inflexible on-site hours), unpaid roles when `reject_unpaid=true`, wrong industry/domain, exceeds `max_required_years_experience`, on-site only when `remote_only=true`, or excluded company."
+            )
+        else:
+            schedule_rubric = (
+                "- 9-10: Strong part-time, internship, or flexible student-friendly match with training and compensation.\n"
+                "- 7-8: Solid part-time/flexible match with minor missing details (note them in `notes`).\n"
+                "- 6: Acceptable match worth human review.\n"
+                "- 0-5 (DISCARD): Any full-time role (since `allow_flexible_full_time=false`), unpaid when `reject_unpaid=true`, wrong industry/domain, exceeds `max_required_years_experience`, or excluded company."
+            )
+    else:
+        schedule_rubric = (
+            "- 9-10: Strong direct match to target industry, roles, and experience level, satisfying configured priorities (flexible/remote, training, transparent compensation).\n"
+            "- 7-8: Solid direct match (including standard or adjustable full-time) with minor missing details (note them in `notes`).\n"
+            "- 6: Acceptable match worth human review.\n"
+            "- 0-5 (DISCARD): Wrong industry/domain, exceeds `max_required_years_experience`, unpaid when `reject_unpaid=true`, on-site only when `remote_only=true`, excluded company, or incompatible requirements."
+        )
 
     prompt = f"""
 You are a strict, honest career-fit evaluator for JobRadar-AI.
@@ -121,13 +146,13 @@ CONFIGURATION & SCORING PRIORITIES:
 - {mode_note}
 
 SCORING RUBRIC (0 to 10):
-- 9-10: Strong direct match to target industry, roles, and experience level, satisfying configured priorities (e.g. flexible/remote, training, compensation).
-- 7-8: Solid direct match with minor missing details (note any missing details like schedule or salary in `notes`).
-- 6: Acceptable entry/match worth human review.
-- 0-5 (DISCARD): Wrong industry/domain, exceeds `max_required_years_experience`, unpaid when `reject_unpaid=true`, on-site only when `remote_only=true`, excluded company, or incompatible requirements.
+{schedule_rubric}
 
-BOOLEAN TAG RULES:
-- `flexible_or_remote`: true ONLY if posting explicitly mentions flexible hours, part-time, hybrid, remote, or student-friendly schedules.
+BOOLEAN TAG RULES (used for Google Sheets Notes & Discord embeds):
+- `part_time_or_flexible`: true ONLY if posting explicitly mentions part-time, hourly, student program, or flexible hours.
+- `adjustable_full_time`: true ONLY if posting is full-time AND offers flexible/adjustable hours (academic-friendly, student-friendly, or flexible remote/hybrid).
+- `remote_or_hybrid`: true ONLY if work mode is Remote or Hybrid.
+- `flexible_or_remote`: true if any of the three flags above is true.
 - `mentions_training`: true ONLY if posting explicitly mentions training, mentorship, academy, or certification support.
 - `mentions_compensation`: true ONLY if posting mentions salary, pay range, stipend, or paid compensation.
 

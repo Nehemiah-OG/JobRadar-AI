@@ -2,8 +2,20 @@ name: Daily Job Radar (24/7 Cloud)
 
 on:
   schedule:
-    # Twice daily: 12:00 UTC and 20:00 UTC (08:00 and 16:00 UTC-4)
+    # --------------------------------------------------------------------------
+    # Choose your scanning cadence (all times in UTC):
+    #
+    # 1. Economic Mode (default — 2x/day: 12:00 & 20:00 UTC ≈ ~250-350 min/month):
     - cron: "0 12,20 * * *"
+    #
+    # 2. Intensive Hourly Business-Hours Mode (13x/day, e.g. 08:00-20:00 UTC-4):
+    #    Uncomment below and comment the line above to scan every hour during peak
+    #    hiring hours (~1,850-1,950 min/month). On private forks, the built-in
+    #    Auto-Budget Guard pauses scheduled runs cleanly at 1,920 min/month to
+    #    stay within GitHub's 2,000 free min/month quota. On public repos
+    #    (unlimited free minutes), set repo variable MAX_MONTHLY_ACTIONS_MINUTES=0.
+    # - cron: "0 12-23,0 * * *"
+    # --------------------------------------------------------------------------
   workflow_dispatch:
     inputs:
       test_discord:
@@ -28,13 +40,14 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
   daily-radar:
     name: Scan, Score & Alert (JobRadar-AI)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 8
 
     steps:
       - name: Checkout repository
@@ -46,18 +59,29 @@ jobs:
           python-version: "3.13"
           cache: "pip"
 
+      - name: GitHub Actions Monthly Budget Guard
+        id: budget
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Default 1920 min protects private forks (2,000 free min/month).
+          # Set repository variable MAX_MONTHLY_ACTIONS_MINUTES=0 on public repos for unlimited runs.
+          MAX_MONTHLY_ACTIONS_MINUTES: ${{ vars.MAX_MONTHLY_ACTIONS_MINUTES || '1920' }}
+        run: python -u -m jobradar.actions_budget
+
       - name: Install dependencies
+        if: ${{ steps.budget.outputs.budget_ok == 'true' }}
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Pre-run security verification
+        if: ${{ steps.budget.outputs.budget_ok == 'true' }}
         run: |
           pytest -q
           python security_audit.py
 
       - name: Test Discord webhook connectivity
-        if: ${{ inputs.test_discord }}
+        if: ${{ steps.budget.outputs.budget_ok == 'true' && inputs.test_discord }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
@@ -65,7 +89,7 @@ jobs:
         run: python -u main.py test-discord
 
       - name: Run JobRadar-AI scan
-        if: ${{ !inputs.test_discord }}
+        if: ${{ steps.budget.outputs.budget_ok == 'true' && !inputs.test_discord }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
@@ -93,7 +117,7 @@ jobs:
           python -u main.py scan $FLAGS
 
       - name: Upload cached job descriptions artifact
-        if: ${{ always() && !inputs.test_discord }}
+        if: ${{ always() && steps.budget.outputs.budget_ok == 'true' && !inputs.test_discord }}
         uses: actions/upload-artifact@v4
         with:
           name: cache-descriptions-${{ github.run_id }}

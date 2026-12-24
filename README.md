@@ -21,11 +21,11 @@ Most job automation scripts either spam recruiters autonomously (hurting your re
 | **Modular Plugin Scrapers** | Built-in unauthenticated plugins for LinkedIn Guest Search, RemoteOK, Arbeitnow, and generic RSS/Atom/JSON feeds (Remotive, WeWorkRemotely, custom boards). |
 | **Prompt-Injection Defense** | Every scraped title and description passes through an HTML/Unicode sanitizer, directive neutralizer, and `<UNTRUSTED_JOB_DATA>` boundary wrapper before hitting Gemini. |
 | **Google Sheets + Formula Safety** | Writes only columns `A:N` and `P` via `batch_update`, preserving your automatic approval formula in Column `O` (`Final_Status`), plus backs up descriptions to a separate `Descriptions_Cache` tab. |
-| **Discord Rich Alerts** | Sends clean embeds with scores, benefit tags (`[Flexible/Hybrid/Remote]`, `[Training/Certifications]`, `[Salary/Paid Mentioned]`), and direct Sheet links. |
+| **Smart Schedule & Benefit Tags** | Automatically distinguishes `[Part-Time / Flexible]`, `[Adjustable Full-Time]`, `[Remote / Hybrid]`, `[Training / Certifications]`, and `[Paid / Compensation Listed]` across Google Sheets and Discord embeds — with optional academic-schedule compatibility scoring and coordination notes in drafts. |
 | **Draft-Only Gmail API** | Least-privilege `gmail.compose` scope; uses **only** `drafts().create()` with real paragraph breaks (`\n\n`) and local deduplication. Autonomous email dispatch is prohibited and blocked by AST tests. |
 | **Human-in-the-Loop Form Packs** | Generates tailored portal answers (`form_answers_<user>.md`) and validates `ASK_MANUAL` placeholders for sensitive PII fields. |
 | **Post-Application Intelligence** | Built-in `--ats` keyword gap reports, `--interview "<Company>"` prep guides, and 7-business-day `--followup` draft radar. |
-| **Free 24/7 Cloud Execution** | Ready-to-run GitHub Actions workflow runs twice daily while your computer is off. |
+| **24/7 Cloud + Auto-Budget Guard** | Ready-to-run GitHub Actions workflow (`timeout-minutes: 8`) with a built-in monthly minute guard (`1920` min cap for private forks, or `0` unlimited on public repos). |
 
 ---
 
@@ -91,20 +91,33 @@ python main.py scan --config config.yaml
 
 ---
 
-## Run 24/7 for Free in the Cloud (GitHub Actions)
+## Free 24/7 Cloud Execution & Auto-Budget Guard
 
-JobRadar-AI ships with `.github/workflows/daily_radar.yml` configured to run twice daily (`08:00` and `16:00` UTC-4 / `12:00` and `20:00` UTC) plus on-demand via `workflow_dispatch`.
+JobRadar-AI ships with `.github/workflows/daily_radar.yml` engineered to run reliably while your computer is off — without ever blowing past GitHub's free monthly Actions quota:
 
-1. Fork or clone this repository into your own **private** repo (recommended if committing a customized `config.yaml`).
-2. Add your secrets in **Settings -> Secrets and variables -> Actions**:
+- **Built-in Monthly Budget Guard (`jobradar/actions_budget.py`):** Runs in ~1 second before installing dependencies, queries the GitHub Actions Runs API using the automatic `GITHUB_TOKEN` (no extra secrets), and sums monthly UTC minutes using GitHub's billing rule (`ceil(seconds / 60)`).
+  - **Private forks (2,000 free min/month):** Defaults to `MAX_MONTHLY_ACTIONS_MINUTES=1920`. When scheduled runs reach the cap, the workflow pauses cleanly with status **`success`** until the 1st of the next UTC month (manual `workflow_dispatch` runs always stay enabled).
+  - **Public repositories (unlimited free minutes):** Set repository variable `MAX_MONTHLY_ACTIONS_MINUTES=0` to disable the cap completely.
+- **Runaway Protection:** Every job enforces `timeout-minutes: 8` so a slow third-party board can never burn extra quota.
+- **Two Ready-to-Use Cadences in `.github/workflows/daily_radar.yml`:**
+
+| Cadence Mode | Cron Expression (UTC) | Frequency | Ideal For |
+| :--- | :--- | :--- | :--- |
+| **Economic Mode (default)** | `0 12,20 * * *` | 2x/day (~250–350 min/mo) | Low-footprint daily radar |
+| **Intensive Business-Hours Mode** | `0 12-23,0 * * *` | Hourly 13x/day (~1,850–1,950 min/mo) | Catching fresh roles within minutes on private forks (auto-capped at `1920` min) or unlimited on public repos (`0`) |
+
+### Cloud Setup (3 Steps)
+1. Fork or clone this repository (use a **private** repo if you commit a personalized `config.yaml`).
+2. Add secrets in **Settings -> Secrets and variables -> Actions**:
    - `GEMINI_API_KEY`
    - `SHEET_ID`
    - `GOOGLE_CREDENTIALS_JSON` (raw contents of your Service Account JSON)
    - `DISCORD_WEBHOOK_URL` (optional)
    - `EXCLUDED_COMPANIES` (optional comma-separated list)
-3. Open the **Actions** tab -> **Daily Job Radar** -> **Run workflow**:
-   - Set `test_discord=true` first to verify Discord alerts.
-   - Then run with `test_discord=false`, `dry_run=false`, and choose your `config_path` (e.g., `presets/cybersecurity_intern.yaml`).
+   - *(Optional Repository Variable)* `MAX_MONTHLY_ACTIONS_MINUTES` (`1920` default for private forks; `0` for unlimited public repos)
+3. Open **Actions** -> **Daily Job Radar (24/7 Cloud)** -> **Run workflow**:
+   - Run once with `test_discord=true` to verify Discord embeds.
+   - Then run with `test_discord=false`, `dry_run=false`, and your chosen `config_path` (e.g., `presets/cybersecurity_intern.yaml`).
 
 ---
 
@@ -112,7 +125,7 @@ JobRadar-AI ships with `.github/workflows/daily_radar.yml` configured to run twi
 
 Adapt JobRadar-AI to **any field** by editing a few YAML keys:
 
-### Cybersecurity Intern
+### Cybersecurity Intern (Academic-Schedule Friendly)
 ```yaml
 language: en
 min_score: 6
@@ -124,6 +137,11 @@ remote_only: false
 target_roles: [Cybersecurity Intern, Junior SOC Analyst, GRC Intern]
 keywords_include: [cybersecurity, soc, siem, grc, iam, appsec, firewall]
 keywords_exclude: [senior, director, physical security, cctv, unpaid]
+priorities:
+  allow_flexible_full_time: true
+  academic_schedule_friendly: true
+  offer_schedule_coordination_note: true
+  training_and_certifications: true
 ```
 
 ### Remote Software Engineer

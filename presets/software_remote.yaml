@@ -58,6 +58,9 @@ excluded_companies:
 
 priorities:
   flexible_schedule: true
+  allow_flexible_full_time: true
+  academic_schedule_friendly: false
+  offer_schedule_coordination_note: false
   training_and_certifications: false
   remote_friendly: true
   salary_transparency: true

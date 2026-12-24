@@ -61,6 +61,9 @@ excluded_companies:
 
 priorities:
   flexible_schedule: true
+  allow_flexible_full_time: true
+  academic_schedule_friendly: true
+  offer_schedule_coordination_note: true
   training_and_certifications: true
   remote_friendly: true
   salary_transparency: true
@@ -68,7 +71,8 @@ priorities:
   min_salary_usd: 0
   custom_guidance: >-
     Reward structured graduate schemes, mentorship, learning stipends,
-    hybrid/remote flexibility, and roles genuinely welcoming 0-2 years of experience.
+    hybrid/remote flexibility, adjustable full-time schedules compatible with
+    ongoing studies, and roles genuinely welcoming 0-2 years of experience.
 
 sources:
   linkedin_guest:

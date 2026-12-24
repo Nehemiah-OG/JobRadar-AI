@@ -67,9 +67,21 @@ class JobEvaluation(BaseModel):
         default="None",
         description="Specific application rules (e.g. exact email subject, portfolio link, language requirement)",
     )
+    part_time_or_flexible: bool = Field(
+        default=False,
+        description="True ONLY if posting explicitly offers part-time, hourly, student-program, or flexible hours",
+    )
+    adjustable_full_time: bool = Field(
+        default=False,
+        description="True ONLY if posting is full-time but offers flexible/adjustable hours (e.g., compatible with academic schedules, student-friendly, or flexible remote/hybrid)",
+    )
+    remote_or_hybrid: bool = Field(
+        default=False,
+        description="True ONLY if work mode is Remote or Hybrid",
+    )
     flexible_or_remote: bool = Field(
         default=False,
-        description="True ONLY if posting explicitly mentions flexible schedule, part-time, hybrid, remote, or student-friendly hours",
+        description="True if posting offers flexible/part-time hours, adjustable full-time, or remote/hybrid flexibility",
     )
     mentions_training: bool = Field(
         default=False,

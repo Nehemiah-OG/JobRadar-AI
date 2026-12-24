@@ -76,6 +76,9 @@ excluded_companies:
 
 priorities:
   flexible_schedule: true
+  allow_flexible_full_time: true
+  academic_schedule_friendly: true
+  offer_schedule_coordination_note: true
   training_and_certifications: true
   remote_friendly: true
   salary_transparency: true
@@ -85,7 +88,8 @@ priorities:
     Focus strictly on pure Cybersecurity & InfoSec entry roles (SOC L1, GRC, IAM,
     Vulnerability Management, AppSec, Network Security). Discard pure software
     development, generic help desk, and physical security roles. Reward paid
-    internships with flexible university-compatible schedules and training/certifications.
+    internships, part-time/flexible roles, or adjustable full-time roles compatible
+    with university terms and offering training/certifications.
 
 sources:
   linkedin_guest:

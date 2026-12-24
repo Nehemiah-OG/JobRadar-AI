@@ -66,21 +66,37 @@ def build_sheet_url(sheet_id: str) -> str:
 
 
 def build_benefit_tags(ev: JobEvaluation, language: str = "en") -> list[str]:
+    """Build standardized schedule & benefit tags for Google Sheets (`Notes`) and Discord embeds."""
     tags: list[str] = []
+    mode_low = (ev.work_mode or "").strip().lower()
+    is_remote_or_hybrid = ev.remote_or_hybrid or mode_low in {"remote", "hybrid"}
+
     if language == "es":
-        if ev.flexible_or_remote:
-            tags.append("[Horario Flexible/Híbrido/Remoto]")
+        if ev.part_time_or_flexible:
+            tags.append("[Medio Tiempo / Flexible]")
+        if ev.adjustable_full_time:
+            tags.append("[Tiempo Completo Ajustable]")
+        if is_remote_or_hybrid:
+            tags.append("[Remoto / Híbrido]")
+        if ev.flexible_or_remote and not (ev.part_time_or_flexible or ev.adjustable_full_time):
+            tags.append("[Medio Tiempo / Flexible]")
         if ev.mentions_training:
-            tags.append("[Capacitación/Certificaciones]")
+            tags.append("[Capacitación / Certificaciones]")
         if ev.mentions_compensation:
             tags.append("[Remuneración mencionada]")
     else:
-        if ev.flexible_or_remote:
-            tags.append("[Flexible/Hybrid/Remote]")
+        if ev.part_time_or_flexible:
+            tags.append("[Part-Time / Flexible]")
+        if ev.adjustable_full_time:
+            tags.append("[Adjustable Full-Time]")
+        if is_remote_or_hybrid:
+            tags.append("[Remote / Hybrid]")
+        if ev.flexible_or_remote and not (ev.part_time_or_flexible or ev.adjustable_full_time):
+            tags.append("[Part-Time / Flexible]")
         if ev.mentions_training:
-            tags.append("[Training/Certifications]")
+            tags.append("[Training / Certifications]")
         if ev.mentions_compensation:
-            tags.append("[Salary/Paid Mentioned]")
+            tags.append("[Paid / Compensation Listed]")
     return tags
 
 
