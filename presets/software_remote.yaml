@@ -1,0 +1,101 @@
+# ==============================================================================
+# Preset: Remote Software Engineer (Fullstack / Backend / Cloud / AI)
+# Usage: python main.py scan --config presets/software_remote.yaml --dry-run
+# ==============================================================================
+
+language: en
+min_score: 6
+
+profile:
+  mode: solo
+  candidates:
+    - id: primary
+      name: Taylor Morgan
+      resume_path: resumes/resume_software.pdf
+      form_profile_path: form_profile_primary.json
+      gmail_token_path: token_gmail_primary.json
+      summary_fallback: >-
+        Software Engineer with experience building REST/GraphQL APIs in Python
+        and TypeScript, PostgreSQL, Docker, CI/CD pipelines, and automated testing.
+
+industry: Software Engineering
+target_roles:
+  - Remote Software Engineer
+  - Python Backend Engineer
+  - Full Stack Developer (TypeScript / Python)
+  - Platform / Cloud Engineer
+
+experience_level: mid
+max_required_years_experience: 4
+
+location: Worldwide
+remote_only: true
+max_posting_age_days: 14
+
+keywords_include:
+  - software engineer
+  - backend
+  - fullstack
+  - full stack
+  - python
+  - typescript
+  - golang
+  - api
+  - distributed systems
+  - cloud
+
+keywords_exclude:
+  - principal
+  - vp of engineering
+  - cto
+  - wordpress
+  - php legacy
+  - unpaid
+  - on-site only
+
+excluded_companies:
+  - ExampleSpamRecruiter
+
+priorities:
+  flexible_schedule: true
+  training_and_certifications: false
+  remote_friendly: true
+  salary_transparency: true
+  reject_unpaid: true
+  min_salary_usd: 70000
+  custom_guidance: >-
+    Prioritize async-friendly, globally remote engineering teams with clear
+    engineering practices (testing, code review, CI/CD) and transparent salary bands.
+
+sources:
+  linkedin_guest:
+    enabled: true
+    max_per_source: 10
+    queries:
+      - "remote python backend engineer"
+      - "remote software engineer typescript"
+    time_window_seconds: 1209600
+
+  remoteok:
+    enabled: true
+    max_per_source: 12
+
+  arbeitnow:
+    enabled: true
+    max_per_source: 10
+
+  rss_json_feed:
+    enabled: true
+    max_per_source: 12
+    feeds:
+      - name: Remotive Software Dev API
+        url: https://remotive.com/api/remote-jobs?category=software-dev&limit=40
+        format: remotive_json
+      - name: WeWorkRemotely Programming RSS
+        url: https://weworkremotely.com/categories/remote-programming-jobs.rss
+        format: rss
+
+sheets:
+  jobs_tab: Jobs_Radar
+  cache_tab: Descriptions_Cache
+  approval_status_value: APPROVED

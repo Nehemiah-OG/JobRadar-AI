@@ -1,0 +1,120 @@
+# ==============================================================================
+# Preset: Cybersecurity Intern / Entry-Level (SOC, GRC, IAM, AppSec, NetSec)
+# Usage: python main.py scan --config presets/cybersecurity_intern.yaml --dry-run
+# ==============================================================================
+
+language: en
+min_score: 6
+
+profile:
+  mode: solo
+  candidates:
+    - id: primary
+      name: Jordan Patel
+      resume_path: resumes/resume_cyber.pdf
+      form_profile_path: form_profile_primary.json
+      gmail_token_path: token_gmail_primary.json
+      summary_fallback: >-
+        Cybersecurity Engineering undergraduate with hands-on lab experience in
+        SIEM log analysis, Linux/Bash, Python scripting, TCP/IP networking,
+        firewalls, OWASP Top 10, and ISO 27001 / NIST fundamentals.
+        0 years of prior formal full-time security work experience.
+
+industry: Cybersecurity & Information Security
+target_roles:
+  - Cybersecurity Intern
+  - Junior SOC Analyst (L1)
+  - Information Security Analyst Entry Level
+  - GRC / Cyber Risk Intern
+  - IAM / Vulnerability Management Junior
+  - Junior Network Security / AppSec Intern
+
+experience_level: intern
+max_required_years_experience: 1
+
+location: United States
+remote_only: false
+max_posting_age_days: 14
+
+keywords_include:
+  - cybersecurity
+  - cyber security
+  - information security
+  - infosec
+  - soc analyst
+  - siem
+  - grc
+  - iam
+  - vulnerability
+  - pentest
+  - appsec
+  - devsecops
+  - network security
+  - firewall
+  - iso 27001
+  - security intern
+
+keywords_exclude:
+  - senior
+  - staff
+  - principal
+  - lead
+  - manager
+  - director
+  - architect
+  - physical security
+  - security guard
+  - cctv
+  - frontend developer
+  - fullstack developer
+  - sales
+  - call center
+  - unpaid
+
+excluded_companies:
+  - ExampleSpamRecruiter
+
+priorities:
+  flexible_schedule: true
+  training_and_certifications: true
+  remote_friendly: true
+  salary_transparency: true
+  reject_unpaid: true
+  min_salary_usd: 0
+  custom_guidance: >-
+    Focus strictly on pure Cybersecurity & InfoSec entry roles (SOC L1, GRC, IAM,
+    Vulnerability Management, AppSec, Network Security). Discard pure software
+    development, generic help desk, and physical security roles. Reward paid
+    internships with flexible university-compatible schedules and training/certifications.
+
+sources:
+  linkedin_guest:
+    enabled: true
+    max_per_source: 10
+    queries:
+      - "cybersecurity intern"
+      - "junior soc analyst"
+      - '"information security" intern OR junior'
+      - "GRC OR IAM junior"
+    time_window_seconds: 1209600
+
+  remoteok:
+    enabled: true
+    max_per_source: 10
+
+  arbeitnow:
+    enabled: true
+    max_per_source: 10
+
+  rss_json_feed:
+    enabled: true
+    max_per_source: 10
+    feeds:
+      - name: Remotive Cybersecurity & DevOps API
+        url: https://remotive.com/api/remote-jobs?search=security&limit=30
+        format: remotive_json
+
+sheets:
+  jobs_tab: Jobs_Radar
+  cache_tab: Descriptions_Cache
+  approval_status_value: APPROVED

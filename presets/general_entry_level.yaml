@@ -1,0 +1,102 @@
+# ==============================================================================
+# Preset: General Entry-Level / New Graduate (Business, Data, Finance, Marketing, Ops)
+# Adapt `industry`, `target_roles`, and `keywords_include` to any career track!
+# Usage: python main.py scan --config presets/general_entry_level.yaml --dry-run
+# ==============================================================================
+
+language: en
+min_score: 6
+
+profile:
+  mode: solo
+  candidates:
+    - id: primary
+      name: Casey Lin
+      resume_path: resumes/resume_general.pdf
+      form_profile_path: form_profile_primary.json
+      gmail_token_path: token_gmail_primary.json
+      summary_fallback: >-
+        Recent university graduate with strong analytical, communication, Excel/SQL,
+        project coordination, and research skills seeking structured entry-level,
+        associate, or graduate rotation opportunities.
+
+industry: Business, Analytics, Operations & Marketing
+target_roles:
+  - Junior Business Analyst
+  - Entry-Level Data Analyst
+  - Graduate Rotational Program
+  - Junior Product / Marketing Coordinator
+  - Junior Financial Analyst
+
+experience_level: entry
+max_required_years_experience: 2
+
+location: United Kingdom
+remote_only: false
+max_posting_age_days: 14
+
+keywords_include:
+  - graduate
+  - entry level
+  - junior
+  - associate
+  - intern
+  - trainee
+  - analyst
+  - coordinator
+  - rotational program
+
+keywords_exclude:
+  - senior
+  - director
+  - head of
+  - vice president
+  - manager
+  - 5+ years
+  - commission only
+  - unpaid
+
+excluded_companies:
+  - ExampleSpamRecruiter
+
+priorities:
+  flexible_schedule: true
+  training_and_certifications: true
+  remote_friendly: true
+  salary_transparency: true
+  reject_unpaid: true
+  min_salary_usd: 0
+  custom_guidance: >-
+    Reward structured graduate schemes, mentorship, learning stipends,
+    hybrid/remote flexibility, and roles genuinely welcoming 0-2 years of experience.
+
+sources:
+  linkedin_guest:
+    enabled: true
+    max_per_source: 10
+    queries:
+      - "graduate analyst"
+      - "junior business analyst"
+      - "entry level marketing coordinator"
+    time_window_seconds: 1209600
+
+  remoteok:
+    enabled: true
+    max_per_source: 8
+
+  arbeitnow:
+    enabled: true
+    max_per_source: 10
+
+  rss_json_feed:
+    enabled: true
+    max_per_source: 10
+    feeds:
+      - name: Remotive Business & Data API
+        url: https://remotive.com/api/remote-jobs?limit=40
+        format: remotive_json
+
+sheets:
+  jobs_tab: Jobs_Radar
+  cache_tab: Descriptions_Cache
+  approval_status_value: APPROVED

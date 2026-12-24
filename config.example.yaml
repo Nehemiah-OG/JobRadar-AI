@@ -1,0 +1,118 @@
+# ==============================================================================
+# JobRadar-AI — Global Multi-Industry Configuration
+# Copy this file to `config.yaml` (or use a template from `presets/`) and customize.
+# ==============================================================================
+
+# Output language for AI evaluations, notes, email drafts, ATS & interview guides ("en" or "es")
+language: en
+
+# Minimum AI compatibility score (1-10) required to save a job to Sheets & trigger Discord alerts
+min_score: 6
+
+# Candidate profile configuration: supports "solo" or "team" (e.g. two peers applying together)
+profile:
+  mode: solo # "solo" or "team"
+  candidates:
+    - id: primary
+      name: Alex Rivera
+      resume_path: resumes/resume_primary.pdf
+      form_profile_path: form_profile_primary.json
+      gmail_token_path: token_gmail_primary.json
+      # Non-PII technical summary used ONLY as fallback in cloud runs where private PDFs are not uploaded
+      summary_fallback: >-
+        Computer Science undergraduate seeking entry-level or internship roles.
+        Strong foundation in Python, SQL, Linux, networking fundamentals, Git,
+        and technical documentation. No prior formal full-time industry experience.
+
+# Target industry, roles & seniority
+industry: Technology & Software
+target_roles:
+  - Junior Software Engineer
+  - Backend Developer Intern
+  - Cloud / DevOps Intern
+  - Data Analyst Entry Level
+
+# Allowed values: "intern", "entry", "mid", "senior"
+experience_level: entry
+max_required_years_experience: 2
+
+# Geographic & work-mode targeting
+location: United States
+remote_only: true
+max_posting_age_days: 14
+
+# Deterministic pre-filter rules (evaluated BEFORE calling Gemini to save tokens)
+keywords_include:
+  - python
+  - backend
+  - software engineer
+  - developer
+  - api
+  - intern
+  - junior
+  - graduate
+  - trainee
+
+keywords_exclude:
+  - senior
+  - staff engineer
+  - principal
+  - director
+  - vice president
+  - manager
+  - unpaid internship
+  - commission only
+  - sales representative
+
+# Company names or domains to always ignore (case-insensitive substring match)
+excluded_companies:
+  - ExampleSpamRecruiter
+
+# Scoring priorities used to build the dynamic Gemini evaluation rubric
+priorities:
+  flexible_schedule: true
+  training_and_certifications: true
+  remote_friendly: true
+  salary_transparency: true
+  reject_unpaid: true
+  min_salary_usd: 0
+  custom_guidance: >-
+    Prefer structured graduate/internship programs, strong mentorship,
+    and transparent compensation. Penalize vague job descriptions or
+    roles demanding more experience than configured.
+
+# Modular scraper plugins configuration
+sources:
+  linkedin_guest:
+    enabled: true
+    max_per_source: 10
+    queries:
+      - "junior python developer"
+      - "software engineer intern"
+    # Time window in seconds for LinkedIn Guest f_TPR parameter (1209600 = 14 days)
+    time_window_seconds: 1209600
+
+  remoteok:
+    enabled: true
+    max_per_source: 10
+
+  arbeitnow:
+    enabled: true
+    max_per_source: 10
+
+  rss_json_feed:
+    enabled: true
+    max_per_source: 10
+    feeds:
+      - name: Remotive Public API
+        url: https://remotive.com/api/remote-jobs?limit=40
+        format: remotive_json
+      - name: WeWorkRemotely Programming RSS
+        url: https://weworkremotely.com/categories/remote-programming-jobs.rss
+        format: rss
+
+# Google Sheets tab names (Column O in jobs_tab holds an automatic formula and is NEVER overwritten)
+sheets:
+  jobs_tab: Jobs_Radar
+  cache_tab: Descriptions_Cache
+  approval_status_value: APPROVED

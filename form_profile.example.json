@@ -1,0 +1,48 @@
+{
+  "candidate_id": "primary",
+  "personal": {
+    "first_name": "Alex",
+    "last_name": "Rivera",
+    "full_name": "Alex Rivera",
+    "email": "alex.rivera@example.com",
+    "phone": "+1-555-0100",
+    "country": "United States",
+    "city": "Austin",
+    "state_or_province": "Texas",
+    "street_address": "ASK_MANUAL",
+    "government_id": "ASK_MANUAL",
+    "date_of_birth": "ASK_MANUAL"
+  },
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/example-profile",
+    "github": "https://github.com/example-user",
+    "portfolio": "https://example.com/portfolio"
+  },
+  "education": {
+    "institution": "Example State University",
+    "degree": "B.S. in Computer Science",
+    "status": "Active Student",
+    "expected_graduation": "2027-05"
+  },
+  "experience": {
+    "formal_industry_years": 0,
+    "currently_employed": false,
+    "work_authorization": "Authorized to work in target country"
+  },
+  "languages": [
+    {
+      "language": "English",
+      "proficiency": "Native / Fluent"
+    },
+    {
+      "language": "Spanish",
+      "proficiency": "Conversational"
+    }
+  ],
+  "resume_path": "resumes/resume_primary.pdf",
+  "default_answers": {
+    "why_this_company": "I am eager to contribute to a high-impact team where I can apply my academic foundations, learn from experienced mentors, and grow professionally.",
+    "availability": "Flexible / open to internship, part-time, or entry-level schedules.",
+    "salary_expectation": "Open to standard entry-level / internship compensation for this role."
+  }
+}

@@ -1,0 +1,102 @@
+name: Daily Job Radar (24/7 Cloud)
+
+on:
+  schedule:
+    # Twice daily: 12:00 UTC and 20:00 UTC (08:00 and 16:00 UTC-4)
+    - cron: "0 12,20 * * *"
+  workflow_dispatch:
+    inputs:
+      test_discord:
+        description: "Send a synthetic Discord test embed (skips scraping)"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "Run scan in --dry-run mode (no Sheets writes, no Discord alerts)"
+        required: false
+        default: false
+        type: boolean
+      config_path:
+        description: "Path to YAML config or preset (defaults to config.yaml if present, else config.example.yaml)"
+        required: false
+        default: ""
+        type: string
+      max_per_site:
+        description: "Maximum new jobs per scraper plugin"
+        required: false
+        default: "10"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  daily-radar:
+    name: Scan, Score & Alert (JobRadar-AI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Pre-run security verification
+        run: |
+          pytest -q
+          python security_audit.py
+
+      - name: Test Discord webhook connectivity
+        if: ${{ inputs.test_discord }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+        run: python -u main.py test-discord
+
+      - name: Run JobRadar-AI scan
+        if: ${{ !inputs.test_discord }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+          EXCLUDED_COMPANIES: ${{ secrets.EXCLUDED_COMPANIES }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            if [ "${{ github.event_name }}" = "schedule" ]; then
+              echo "[INFO] GEMINI_API_KEY secret is not configured yet. Add repository secrets to activate scheduled 24/7 scans."
+              exit 0
+            else
+              echo "[ERROR] Missing GEMINI_API_KEY secret."
+              exit 1
+            fi
+          fi
+          FLAGS="--max-per-site ${{ inputs.max_per_site || '10' }}"
+          if [ -n "${{ inputs.config_path }}" ]; then
+            FLAGS="$FLAGS --config ${{ inputs.config_path }}"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            FLAGS="$FLAGS --dry-run"
+          fi
+          python -u main.py scan $FLAGS
+
+      - name: Upload cached job descriptions artifact
+        if: ${{ always() && !inputs.test_discord }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cache-descriptions-${{ github.run_id }}
+          path: cache_descriptions/
+          if-no-files-found: ignore
+          retention-days: 30

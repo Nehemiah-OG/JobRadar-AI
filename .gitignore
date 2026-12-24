@@ -1,0 +1,43 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets, credentials & OAuth tokens (NEVER commit)
+.env
+.env.*
+!.env.example
+credentials*.json
+*service_account*.json
+oauth*.json
+client_secret*.json
+token*.json
+
+# Personal configuration & candidate profiles (NEVER commit)
+config.yaml
+config.local.yaml
+form_profile*.json
+!form_profile.example.json
+
+# Candidate resumes & generated local artifacts
+resumes/
+cvs/
+*.pdf
+drafts/
+cache_descriptions/
+logs/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
